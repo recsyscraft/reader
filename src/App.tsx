@@ -29,7 +29,6 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-
   const submit = useCallback((rawEndpoint: string) => {
     const result = normalizeEndpoint(rawEndpoint);
     if (!result.ok) {
