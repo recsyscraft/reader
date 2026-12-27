@@ -137,7 +137,7 @@ describe('App', () => {
     expect(preferences.closest('details')?.open).toBe(false);
     fireEvent.click(profileSummary);
     expect(profile?.open).toBe(false);
-    const summary = screen.getByText('Debug 信息');
+    const summary = screen.getByText('召回来源与排序特征');
     const details = summary.closest('details');
     expect(details?.open).toBe(false);
     fireEvent.click(summary);
@@ -157,7 +157,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: '获取推荐' }));
     await waitFor(() => expect(screen.getByText('Jurassic Park')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toContain('引擎未开启 debug');
-    expect(screen.queryByText('Debug 信息')).toBeNull();
+    expect(screen.queryByText('召回来源与排序特征')).toBeNull();
     expect(screen.queryByLabelText('User Profile')).toBeNull();
   });
 
@@ -195,6 +195,7 @@ describe('App', () => {
     expect(JSON.parse(globalThis.localStorage.getItem('reader.settings.v1') ?? '{}')).toEqual({
       tmdbPosterEnabled: true,
       tmdbApiKey: 'key-1',
+      productImagesEnabled: false,
     });
 
     fireEvent.click(screen.getByRole('button', { name: '获取推荐' }));
@@ -206,5 +207,54 @@ describe('App', () => {
     expect(spy.mock.calls.some((call) => String(call[0]).includes('api.themoviedb.org'))).toBe(
       true,
     );
+  });
+});
+
+describe('shared recall diagnostics and settings', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    globalThis.localStorage.clear();
+  });
+  it.each([
+    ['movies_online', { accepted: 7, elapsed_ms: 1.25 }, '命中 7 条 · 1.3 ms'],
+    ['ecom', { hits: 75, latency_ms: 14.4 }, '命中 75 条 · 14.4 ms'],
+    ['ecom_online', { hits: 75, latency_ms: 14.4 }, '命中 75 条 · 14.4 ms'],
+  ] as const)('renders %s events and card diagnostics', async (scene, fields, expected) => {
+    const body = {
+      code: 'OK',
+      meta: { scene, status: 'SUCCESS' },
+      debug: { recall_events: [{ name: 'redis_popularity', status: 'OK', ...fields }] },
+      data: {
+        items: [{ id: 'test', score: 0.5, debug: { recall_sources: ['redis_popularity'] } }],
+      },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(body)))),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: '获取推荐' }));
+    expect(await screen.findByText('redis_popularity · ' + expected + ' · OK')).toBeTruthy();
+    expect(screen.getByText('召回来源与排序特征')).toBeTruthy();
+    expect(screen.queryByLabelText(/加载第三方商品图片/)).toBeNull();
+  });
+  it('discards cancelled edits and persists saved ecommerce settings independently', () => {
+    const open = () => fireEvent.click(screen.getByRole('button', { name: '设置' }));
+    const checkbox = () => screen.getByLabelText(/加载第三方商品图片/);
+    const app = render(<App />);
+    open();
+    expect(screen.getByRole('group', { name: '电影推荐' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: '电商推荐' })).toBeTruthy();
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByText('取消'));
+    open();
+    expect(checkbox()).toHaveProperty('checked', false);
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByText('保存'));
+    app.unmount();
+    render(<App />);
+    open();
+    expect(checkbox()).toHaveProperty('checked', true);
+    expect(screen.getByLabelText('开启 TMDB 海报展示')).toHaveProperty('checked', false);
   });
 });

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { RecallEvents } from './components/RecallDiagnostics';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { ApiError, fetchReaderRecommendations } from './api/client';
 import { normalizeEndpoint } from './api/endpoint';
 import type { RecommendationResult } from './api/client';
+import { ProductCard } from './components/ProductCard';
 import { MovieCard } from './components/MovieCard';
 import { SettingsPanel } from './components/SettingsPanel';
 import type { ReaderSettings } from './settings';
@@ -18,6 +20,7 @@ type RequestState =
   | ({ kind: 'ready' } & RecommendationResult);
 
 export function App() {
+  const sequence = useRef(0);
   const [endpointInput, setEndpointInput] = useState(DEFAULT_ENDPOINT);
   const [inputError, setInputError] = useState('');
   const [request, setRequest] = useState<RequestState>({ kind: 'idle' });
@@ -30,6 +33,7 @@ export function App() {
   }, [theme]);
 
   const submit = useCallback((rawEndpoint: string) => {
+    const token = ++sequence.current;
     const result = normalizeEndpoint(rawEndpoint);
     if (!result.ok) {
       setInputError(result.reason);
@@ -41,8 +45,11 @@ export function App() {
     setRequest({ kind: 'loading' });
 
     fetchReaderRecommendations(result.endpoint.requestPath)
-      .then((result) => setRequest({ kind: 'ready', ...result }))
+      .then((result) => {
+        if (sequence.current === token) setRequest({ kind: 'ready', ...result });
+      })
       .catch((error: unknown) => {
+        if (token !== sequence.current) return;
         if (error instanceof ApiError) {
           setRequest({ kind: 'error', code: error.code, message: error.message });
           return;
@@ -64,6 +71,9 @@ export function App() {
 
   const items = request.kind === 'ready' ? request.items : [];
 
+  const ecom =
+    request.kind === 'ready' &&
+    (request.meta?.scene === 'ecom' || request.meta?.scene === 'ecom_online');
   return (
     <main className="page">
       <header className="page__head">
@@ -72,6 +82,23 @@ export function App() {
           <p className="page__subtitle">推荐结果可视化</p>
         </div>
         <div className="page__actions">
+          <select
+            className="theme-select"
+            aria-label="推荐场景"
+            value={/[?&]scene=ecom(?:_online)?(&|$)/.test(endpointInput) ? 'ecom' : 'movies'}
+            onChange={(event) => {
+              const url = new URL(DEFAULT_ENDPOINT);
+              url.searchParams.set('scene', event.target.value === 'ecom' ? 'ecom' : 'movie');
+              if (event.target.value === 'ecom') {
+                url.searchParams.set('uid', 'U000001');
+              }
+              setEndpointInput(url.href);
+              submit(url.href);
+            }}
+          >
+            <option value="movies">电影</option>
+            <option value="ecom">电商</option>
+          </select>
           <select
             className="theme-select"
             aria-label="页面主题"
@@ -167,8 +194,9 @@ export function App() {
         </details>
       ) : null}
 
+      {request.kind === 'ready' && <RecallEvents result={request} />}
       {request.kind === 'ready' && items.length === 0 ? (
-        <p className="notice">该用户没有可推荐的电影。</p>
+        <p className="notice">该用户没有可推荐的{ecom ? '商品' : '电影'}。</p>
       ) : null}
 
       {request.kind === 'loading' ? (
@@ -181,14 +209,23 @@ export function App() {
 
       {items.length > 0 ? (
         <section className="results">
-          {items.map((item, index) => (
-            <MovieCard
-              key={`${item.id}-${index}`}
-              item={item}
-              rank={index + 1}
-              settings={settings}
-            />
-          ))}
+          {items.map((item, index) =>
+            ecom ? (
+              <ProductCard
+                key={item.id}
+                item={item}
+                rank={index + 1}
+                remote={settings.productImagesEnabled}
+              />
+            ) : (
+              <MovieCard
+                key={`${item.id}-${index}`}
+                item={item}
+                rank={index + 1}
+                settings={settings}
+              />
+            ),
+          )}
         </section>
       ) : null}
 

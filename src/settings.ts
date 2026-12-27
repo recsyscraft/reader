@@ -9,11 +9,13 @@ export const SETTINGS_KEY = 'reader.settings.v1';
 
 export interface ReaderSettings {
   readonly tmdbPosterEnabled: boolean;
+  readonly productImagesEnabled: boolean;
   readonly tmdbApiKey: string;
 }
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
   tmdbPosterEnabled: false,
+  productImagesEnabled: false,
   tmdbApiKey: '',
 };
 
@@ -36,6 +38,7 @@ export function loadSettings(): ReaderSettings {
 
     return {
       tmdbPosterEnabled: parsed.tmdbPosterEnabled === true,
+      productImagesEnabled: parsed.productImagesEnabled === true,
       tmdbApiKey: typeof parsed.tmdbApiKey === 'string' ? parsed.tmdbApiKey : '',
     };
   } catch {

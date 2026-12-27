@@ -226,6 +226,8 @@ body {
 }
 
 .card__rank {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -440,5 +442,70 @@ body {
 .debug__fields pre {
   margin: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.product__image {
+  flex-shrink: 0;
+  text-align: center;
+  width: clamp(72px, 17vw, 168px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #164855;
+  color: white;
+  border-radius: 10px;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+.product .card__body,
+.notice pre {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.page__actions,
+.page__head {
+  flex-wrap: wrap;
+}
+
+.poster {
+  align-self: flex-start;
+}
+.modal__panel {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.settings-group {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.settings-group legend {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 6px;
+}
+.settings-group .button {
+  justify-self: start;
+}
+.recall-events header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.recall-events summary {
+  cursor: pointer;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.source-list {
+  font-size: 13px;
+  margin: 8px 0;
   overflow-wrap: anywhere;
 }

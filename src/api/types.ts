@@ -19,6 +19,10 @@ export interface RecommendedItem {
   debug?: Record<string, unknown>;
   /** Display fields delivered from the snippet hash; all optional. */
   title?: string;
+  category_l2?: string;
+  image_url?: string;
+  store?: string;
+  price_cents?: number | null;
   year?: number;
   genres?: string[];
   tmdb_id?: number;

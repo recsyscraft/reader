@@ -1,6 +1,6 @@
 import type { RecommendedItem } from '../api/types';
 import type { ReaderSettings } from '../settings';
-import { DebugFields } from './DebugFields';
+import { ItemDiagnostics } from './RecallDiagnostics';
 import { MoviePoster } from './MoviePoster';
 
 export interface MovieCardProps {
@@ -39,12 +39,7 @@ export function MovieCard({ item, rank, settings }: MovieCardProps) {
           <dt>score</dt>
           <dd className="card__score">{item.score.toFixed(4)}</dd>
         </dl>
-        {item.debug && Object.keys(item.debug).length > 0 ? (
-          <details className="debug" key={JSON.stringify(item.debug)}>
-            <summary>Debug 信息</summary>
-            <DebugFields data={item.debug} />
-          </details>
-        ) : null}
+        <ItemDiagnostics item={item} />
       </div>
     </article>
   );

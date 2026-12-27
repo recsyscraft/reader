@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MovieCard } from './MovieCard';
 import type { ReaderSettings } from '../settings';
 
-const postersOff: ReaderSettings = { tmdbPosterEnabled: false, tmdbApiKey: '' };
+const postersOff: ReaderSettings = {
+  productImagesEnabled: false,
+  tmdbPosterEnabled: false,
+  tmdbApiKey: '',
+};
 
 describe('MovieCard', () => {
   afterEach(() => {

@@ -18,11 +18,21 @@ describe('settings storage', () => {
   });
 
   it('round-trips through LocalStorage', () => {
-    saveSettings({ tmdbPosterEnabled: true, tmdbApiKey: 'abc123' });
+    saveSettings({ productImagesEnabled: false, tmdbPosterEnabled: true, tmdbApiKey: 'abc123' });
 
     const stored = globalThis.localStorage.getItem(SETTINGS_KEY);
-    expect(stored).toBe(JSON.stringify({ tmdbPosterEnabled: true, tmdbApiKey: 'abc123' }));
-    expect(loadSettings()).toEqual({ tmdbPosterEnabled: true, tmdbApiKey: 'abc123' });
+    expect(stored).toBe(
+      JSON.stringify({
+        productImagesEnabled: false,
+        tmdbPosterEnabled: true,
+        tmdbApiKey: 'abc123',
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      productImagesEnabled: false,
+      tmdbPosterEnabled: true,
+      tmdbApiKey: 'abc123',
+    });
   });
 
   it('tolerates malformed storage instead of throwing', () => {
@@ -34,7 +44,7 @@ describe('settings storage', () => {
   it('coerces wrong types back to defaults', () => {
     globalThis.localStorage.setItem(
       SETTINGS_KEY,
-      JSON.stringify({ tmdbPosterEnabled: 'yes', tmdbApiKey: 42 }),
+      JSON.stringify({ productImagesEnabled: false, tmdbPosterEnabled: 'yes', tmdbApiKey: 42 }),
     );
 
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
@@ -43,7 +53,7 @@ describe('settings storage', () => {
 
 describe('canUseTmdbPoster', () => {
   it('needs the switch, a key and a tmdb id', () => {
-    const base = { tmdbPosterEnabled: true, tmdbApiKey: 'key' };
+    const base = { productImagesEnabled: false, tmdbPosterEnabled: true, tmdbApiKey: 'key' };
 
     expect(canUseTmdbPoster(base, 862)).toBe(true);
     expect(canUseTmdbPoster(base, undefined)).toBe(false);

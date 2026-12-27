@@ -98,6 +98,8 @@ export async function fetchRecommendations(
 }
 
 export interface RecommendationResult {
+  meta?: Record<string, unknown> | undefined;
+  events?: unknown;
   items: RecommendedItem[];
   userProfile: Record<string, unknown> | undefined;
   debugDisabled: boolean;
@@ -124,5 +126,11 @@ export async function fetchReaderRecommendations(
     response = await fetchEnvelope(path());
     debugDisabled = true;
   }
-  return { items: response.data!.items, userProfile: response.user_profile, debugDisabled };
+  return {
+    meta: response.meta,
+    events: response.debug?.recall_events,
+    items: response.data!.items,
+    userProfile: response.user_profile,
+    debugDisabled,
+  };
 }
